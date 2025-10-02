@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Space Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-2xl shadow-lg">
+            <div>
+                <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
+                    Container Space Availability
+                </h2>
+                <p class="mt-2 text-center text-sm text-gray-600">
+                    Enter the details below to see if you have space for a new rental.
+                </p>
+            </div>
+            <!-- Form for calculating container space -->
+            <form id="availability-form" class="mt-8 space-y-6" action="#" method="POST">
+                <div class="rounded-md -space-y-px">
+                    <div class="grid grid-cols-2 gap-4 pb-2">
+                        <div>
+                             <label for="total-capacity" class="block text-sm font-medium text-gray-700">Total Capacity</label>
+                             <input id="total-capacity" name="total-capacity" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="96">
+                        </div>
+                        <div>
+                             <label for="buffer-space" class="block text-sm font-medium text-gray-700">Buffer Space</label>
+                             <input id="buffer-space" name="buffer-space" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="12">
+                        </div>
+                    </div>
+                    <div class="py-2">
+                        <label for="current-occupancy" class="block text-sm font-medium text-gray-700">Current Occupancy</label>
+                        <input id="current-occupancy" name="current-occupancy" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 70">
+                    </div>
+                    <div class="py-2">
+                        <label for="containers-leaving" class="block text-sm font-medium text-gray-700">Containers Leaving</label>
+                        <input id="containers-leaving" name="containers-leaving" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 5">
+                    </div>
+                    <div class="py-2">
+                        <label for="upcoming-containers" class="block text-sm font-medium text-gray-700">Upcoming Containers (Existing Bookings)</label>
+                        <input id="upcoming-containers" name="upcoming-containers" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 2">
+                    </div>
+                     <div class="py-2">
+                        <label for="space-needed" class="block text-sm font-medium text-gray-700">How many spaces are needed for the new request?</label>
+                        <input id="space-needed" name="space-needed" type="number" required class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., 10">
+                    </div>
+                     <div class="py-2">
+                        <label for="days-needed" class="block text-sm font-medium text-gray-700">How many days are needed? (Optional)</label>
+                        <input id="days-needed" name="days-needed" type="number" class="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="For your reference only">
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Check Availability
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Result display area -->
+            <div id="result" class="hidden mt-6 p-4 rounded-md text-center font-bold text-lg"></div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        // These are now set by the input fields
+
+        // --- DOM Elements ---
+        const form = document.getElementById('availability-form');
+        const totalCapacityInput = document.getElementById('total-capacity');
+        const bufferSpaceInput = document.getElementById('buffer-space');
+        const currentOccupancyInput = document.getElementById('current-occupancy');
+        const containersLeavingInput = document.getElementById('containers-leaving');
+        const upcomingContainersInput = document.getElementById('upcoming-containers');
+        const spaceNeededInput = document.getElementById('space-needed');
+        const resultDiv = document.getElementById('result');
+
+        // --- Event Listener ---
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // --- Get values from inputs ---
+            // Use parseInt and provide a fallback of 0 if the input is empty
+            const totalCapacity = parseInt(totalCapacityInput.value) || 0;
+            const bufferSpace = parseInt(bufferSpaceInput.value) || 0;
+            const currentOccupancy = parseInt(currentOccupancyInput.value) || 0;
+            const containersLeaving = parseInt(containersLeavingInput.value) || 0;
+            const upcomingContainers = parseInt(upcomingContainersInput.value) || 0;
+            const spaceNeeded = parseInt(spaceNeededInput.value) || 0;
+            
+            // --- Calculation Logic ---
+            const usableCapacity = totalCapacity - bufferSpace;
+
+            // Calculate the number of containers after accounting for departures and arrivals
+            const projectedOccupancy = currentOccupancy - containersLeaving + upcomingContainers;
+
+            // Calculate the final occupancy if the new request is accepted
+            const finalOccupancy = projectedOccupancy + spaceNeeded;
+            
+            // Determine if there is enough space
+            const isSpaceAvailable = finalOccupancy <= usableCapacity;
+
+            // --- Display Result ---
+            updateResultUI(isSpaceAvailable, finalOccupancy, usableCapacity);
+        });
+
+        /**
+         * Updates the UI to show the availability result.
+         * @param {boolean} isAvailable - Whether space is available.
+         * @param {number} finalOccupancy - The projected final occupancy.
+         * @param {number} usableCapacity - The total usable capacity.
+         */
+        function updateResultUI(isAvailable, finalOccupancy, usableCapacity) {
+            // Reset classes
+            resultDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+            if (isAvailable) {
+                resultDiv.classList.add('bg-green-100', 'text-green-800');
+                resultDiv.innerHTML = `
+                    <p>Yes, space is available!</p>
+                    <p class="text-sm font-normal mt-1">Accepting this request will bring occupancy to ${finalOccupancy} / ${usableCapacity}.</p>
+                `;
+            } else {
+                resultDiv.classList.add('bg-red-100', 'text-red-800');
+                const needed = finalOccupancy - usableCapacity;
+                resultDiv.innerHTML = `
+                    <p>No, space is not available.</p>
+                     <p class="text-sm font-normal mt-1">You are over capacity by ${needed} space(s).</p>
+                `;
+            }
+
+             // Make the result visible
+            resultDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
+
